@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>Coze Agent Chat with Voice</title>
+</head>
+<body>
+  <h2>Coze Agent Chat（支持语音识别）</h2>
+  <!-- 语音识别按钮 -->
+  <button id="voice">🎤 语音输入</button>
+  <!-- 官方嵌入代码 -->
+  <script src="https://sf-cdn.coze.com/obj/unpkg-va/flow-platform/chat-app-sdk/1.2.0-beta.6/libs/oversea/index.js"></script>
+  <script>
+    // 你的pat_开头token
+    const myToken = 'pat_pAKjsXCfwee7tT65SRQZIVth92dYea2U1VGFrP8js6hsPAA4Eif64AIjLIRnCl83';
+
+    new CozeWebSDK.WebChatClient({
+      config: {
+        bot_id: '7573652690762366981',
+      },
+      componentProps: {
+        title: 'Coze',
+        open: true, // 自动弹出窗口（可选）
+      },
+      auth: {
+        type: 'token',
+        token: myToken,
+        onRefreshToken: function () {
+          return myToken;
+        }
+      }
+    });
+
+    // 语音识别部分
+    let recognition;
+    if ('webkitSpeechRecognition' in window) {
+      recognition = new webkitSpeechRecognition();
+      recognition.lang = 'zh-CN';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.onresult = function(event) {
+        // 识别结果填到 Coze 聊天窗口输入框
+        let inputBox = document.querySelector('.coze-webchat-input');
+        if (inputBox) {
+          inputBox.value = event.results[0][0].transcript;
+          // 自动点击发送按钮（可选）
+          // let sendBtn = document.querySelector('.coze-webchat-send-btn');
+          // if (sendBtn) sendBtn.click();
+        } else {
+          alert('找不到聊天输入框，请先打开聊天窗口');
+        }
+      };
+    }
+
+    document.getElementById('voice').onclick = function() {
+      // 检查聊天窗口是否已打开
+      let inputBox = document.querySelector('.coze-webchat-input');
+      if (!inputBox) {
+        alert('请先点击右下角按钮打开聊天窗口，再使用语音输入');
+        return;
+      }
+      if (recognition) recognition.start();
+      else alert('你的浏览器不支持语音识别');
+    };
+  </script>
+</body>
+</html>
